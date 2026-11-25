@@ -8,3 +8,4 @@ Material de DSY1102 (módulos 3.1 y 3.2): SQL, JDBC y JavaFX con arquitectura `c
 - `EjemploBiblioteca/`: proyecto JavaFX listo para ejecutar (`mvn javafx:run`). Ver su README.
 - `GameZone_SQL/`: GameZone ya migrado de JSON a SQL.
 - `guias/Migracion_GameZone_JSON_a_SQL.pdf`: paso a paso de esa migración.
+- `Gamezone_SQL_3FN/`, `SonoRitmo_SQL_3FN/`, `CostaSerena_SQL_3FN/`: los casos de la prueba con la base normalizada a tercera forma normal (una tabla por subtipo; `videojuego`/`juego_digital`/`juego_fisico`, etc.). Cada uno trae su `sql/esquema_3fn.sql`.
