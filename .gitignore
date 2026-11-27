@@ -3,3 +3,6 @@ target/
 libros.json
 .idea/
 *.iml
+
+# Material de la prueba (no subir)
+pruebas/
