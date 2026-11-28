@@ -1,6 +1,6 @@
 # GameZone con SQL
 
-Copia de `1_GameZone` ya migrada de JSON a SQL (SQLite por defecto). Sigue el documento `../guias/Migracion_GameZone_JSON_a_SQL.pdf`.
+Copia de `1_GameZone` ya migrada de JSON a SQL (SQLite por defecto). Sigue el documento `../../../guias/Migracion_GameZone_JSON_a_SQL.pdf`.
 
 ```bash
 mvn javafx:run                                                    # ejecutar la aplicación
