@@ -1,0 +1,123 @@
+GAMEZONE - PROYECTO BASE CON TABLAS EN 3FN (formato EP3)
+========================================================
+
+Ejecución: clase cl.duoc.gamezone.Launcher (o mvn javafx:run).
+Mientras no asignes tu implementación de VideojuegoDAO, la ventana se abre
+y el área de mensajes indica que aún no hay una implementación asignada.
+
+
+CASO
+----
+La tienda GameZone tiene una aplicación de escritorio de una sola ventana en
+la que se registran, editan y eliminan videojuegos. La aplicación está
+construida, pero no tiene una implementación que almacene los datos en la base
+de datos. Tu tarea es construir el acceso a los datos y conectarlo.
+
+
+QUÉ DEBES HACER
+---------------
+P1. Ejecuta el script de tu motor (carpeta scripts) y revisa sus tablas,
+    columnas y relaciones. Agrega el conector en pom.xml (marca "EP3") y
+    recarga Maven. Completa URL, USUARIO y CLAVE en conexion/ConexionBD.
+P2. Crea una clase en dao/ que implemente VideojuegoDAO y programa
+    obtenerTodos(): cada videojuego como objeto de su tipo, con todos sus
+    datos e identificador.
+P3. Programa insertar(), incluyendo los datos propios de cada tipo.
+P4. Programa actualizar() y eliminar(), ambos por identificador.
+P5. En todas las operaciones: sentencias parametrizadas, un ? por cada valor;
+    recursos cerrados aunque ocurra un error; PersistenciaException que indique
+    qué operación falló; y respeto por la integridad del esquema: ninguna
+    operación debe dejar un videojuego guardado a medias.
+P6. En MainController asigna tu implementación al atributo dao (marca "EP3").
+    La ventana y el controlador no deben contener SQL ni datos de conexión.
+
+NO MODIFICAR: model/, VideojuegoDAO, PersistenciaException, Launcher, App,
+main-view.fxml ni los scripts. Puedes crear métodos o clases auxiliares.
+
+
+BASE DE DATOS
+-------------
+MySQL: base gamezone_3fn.   Oracle: tablas en el esquema de tu usuario.
+
+tipo_videojuego   id_tipo (PK), descripcion          1 Digital, 2 Físico
+videojuego        id (PK), id_tipo (FK), titulo, anio_lanzamiento, tamanio_gb
+juego_digital     videojuego_id (PK y FK), plataforma, parche_dia_uno,
+                  acceso_anticipado
+juego_fisico      videojuego_id (PK y FK), dlc_incluidos
+
+Cada videojuego tiene una fila en videojuego y otra en la tabla de su tipo.
+
+
+ESTRUCTURA
+----------
+cl.duoc.gamezone
+  Launcher, App              Inicio de la aplicación.
+  model/                     Videojuego, JuegoDigital, JuegoFisico,
+                             ConAccesoAnticipado.
+  dao/                       VideojuegoDAO y PersistenciaException.
+  conexion/ConexionBD        Datos de conexión: COMPLETAR.
+  controller/MainController  Controlador de la ventana: asignar el DAO.
+resources/cl/duoc/gamezone/view
+  main-view.fxml             Ventana principal.
+
+
+MODELO
+------
+Videojuego (abstracta)
+  getId() / setId(int)                      0 mientras no está almacenado.
+  getTitulo() / setTitulo(String)           No nulo ni vacío.
+  getAnioLanzamiento() / set...(int)        Entre 1990 y 2026.
+  getTamanioGb() / setTamanioGb(double)     Mayor que cero.
+  getTipo()  /  calcularPrecio()
+  Los set lanzan IllegalArgumentException con un mensaje si el dato es inválido.
+
+JuegoDigital extends Videojuego implements ConAccesoAnticipado
+  JuegoDigital(String titulo, int anioLanzamiento, double tamanioGb,
+               String plataforma, boolean parcheDiaUno)
+  getPlataforma(), isParcheDiaUno(), tieneAccesoAnticipado(),
+  activarAccesoAnticipado()
+  Se crea SIN acceso anticipado.
+  Precio: $19.990; +10% si no tiene el parche del día uno.
+
+JuegoFisico extends Videojuego
+  JuegoFisico(String titulo, int anioLanzamiento, double tamanioGb,
+              int dlcIncluidos)
+  getDlcIncluidos()                         Cero o más.
+  Precio: $29.990; +10% si incluye más de 3 DLC.
+
+
+ACCESO A DATOS
+--------------
+VideojuegoDAO (interfaz)
+  List<Videojuego> obtenerTodos()   Todos, como JuegoDigital o JuegoFisico.
+  void insertar(Videojuego v)       Guarda uno nuevo (el id lo genera la BD).
+  void actualizar(Videojuego v)     Modifica el que tiene el mismo id.
+  void eliminar(int id)             Elimina el que tiene ese id.
+  Todas lanzan PersistenciaException si la operación no puede completarse.
+
+PersistenciaException(String mensaje)
+PersistenciaException(String mensaje, Throwable causa)
+  La ventana muestra getMessage() en el área de mensajes.
+
+ConexionBD
+  static Connection getConnection() throws SQLException
+  Entrega una conexión abierta. Quien la utiliza debe cerrarla.
+
+
+DATOS DE PRUEBA (regístralos desde la aplicación)
+-------------------------------------------------
+Digital | Hollow Knight | 2017 |  9    GB | PC     | parche: no | acceso: sí | $21.989
+Digital | Celeste       | 2018 |  1.2  GB | Switch | parche: sí | acceso: no | $19.990
+Físico  | Elden Ring    | 2022 | 60    GB | 4 DLC                            | $32.989
+Físico  | Mario Kart 8  | 2017 |  6.75 GB | 2 DLC                            | $29.990
+
+COMPORTAMIENTO ESPERADO
+-----------------------
+1. Al iniciar sin registros, la tabla aparece vacía y sin errores.
+2. Edita Hollow Knight y marca el parche: el precio pasa a $19.990 y conserva
+   el acceso anticipado.
+3. Cierra y reabre: aparecen los mismos cuatro videojuegos con ese cambio.
+4. Elimina Mario Kart 8: al reabrir ya no aparece, y no queda su fila en
+   juego_fisico.
+5. Sin conexión, el área de mensajes informa el problema; la aplicación no se
+   detiene ni muestra errores por consola.

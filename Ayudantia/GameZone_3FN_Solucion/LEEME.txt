@@ -1,0 +1,20 @@
+GAMEZONE EN 3FN - SOLUCIÓN
+==========================
+
+Solución de GameZone_3FN_Base. Viene configurada para MySQL.
+
+1. Ejecuta scripts/gamezone_mysql.sql (borra y vuelve a crear gamezone_3fn).
+2. En conexion/ConexionBD cambia USUARIO y CLAVE por los de tu equipo.
+3. Ejecuta cl.duoc.gamezone.Launcher (o mvn javafx:run).
+
+Para Oracle: ejecuta scripts/gamezone_oracle.sql, cambia el conector del pom.xml
+por com.oracle.database.jdbc:ojdbc11 y la URL de ConexionBD.
+
+Cambios respecto del proyecto base
+----------------------------------
+dao/VideojuegoJdbcDAO       Nuevo. Lee con dos LEFT JOIN; registra y actualiza
+                            con una transacción; elimina solo en videojuego
+                            (ON DELETE CASCADE borra la fila del subtipo).
+controller/MainController   Atributo dao asignado.
+conexion/ConexionBD         Datos de conexión.
+pom.xml                     Conector de MySQL.

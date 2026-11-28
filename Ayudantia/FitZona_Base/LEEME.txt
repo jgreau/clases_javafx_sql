@@ -1,0 +1,49 @@
+FITZONA - PROYECTO BASE DE LA AYUDANTÍA (formato EP3)
+======================================================
+
+Ejecución: clase cl.duoc.fitzona.Launcher (o mvn javafx:run).
+Mientras no asignes tu implementación de PlanGimnasioDAO, la ventana se abre
+y el área de mensajes indica que aún no hay una implementación asignada.
+
+QUÉ DEBES HACER
+---------------
+P1. Ejecuta el script de tu motor (carpeta scripts), agrega el conector en
+    pom.xml y completa URL, USUARIO y CLAVE en conexion/ConexionBD.
+P2. Crea dao/PlanGimnasioJdbcDAO y programa obtenerTodos().
+P3. Programa insertar().
+P4. Programa actualizar() y eliminar(), ambos por identificador.
+P5. En todas las operaciones: sentencias parametrizadas, recursos cerrados con
+    try-with-resources y PersistenciaException si algo falla.
+P6. En MainController asigna tu DAO en la marca EP3.
+
+NO MODIFICAR: model/, PlanGimnasioDAO, PersistenciaException, Launcher, App,
+main-view.fxml ni los scripts.
+
+MODELO
+------
+PlanGimnasio (abstracta)
+  getId() / setId(int)                      0 mientras no está almacenado.
+  getCodigoPlan()                           No vacío.
+  getDuracionMeses()                        Entre 1 y 24.
+  getSesionesMensuales()                    Mayor que cero.
+  getTipo()  /  calcularCosto()
+
+PlanPersonal extends PlanGimnasio implements ConCasillero
+  PlanPersonal(String codigoPlan, int duracionMeses, int sesionesMensuales,
+               String entrenador, boolean evaluacionFisica)
+  getEntrenador(), isEvaluacionFisica(), tieneCasillero(), asignarCasillero()
+  Se crea SIN casillero.
+  Costo: $40.000; +20% si no rindió la evaluación física.
+
+PlanGrupal extends PlanGimnasio
+  PlanGrupal(String codigoPlan, int duracionMeses, int sesionesMensuales,
+             int clasesSemanales)
+  getClasesSemanales()                      Mayor que cero.
+  Costo: $22.000; +10% si tiene más de 3 clases por semana.
+
+DATOS DE PRUEBA
+---------------
+Personal FZ-P01 | 6 meses | 8 sesiones | Camila Rojas | evaluación: no | casillero: sí | $48.000
+Personal FZ-P02 | 3 meses | 4 sesiones | Diego Soto   | evaluación: sí | casillero: no | $40.000
+Grupal   FZ-G01 | 12 meses | 16 sesiones | 4 clases por semana | $24.200
+Grupal   FZ-G02 | 1 mes    | 8 sesiones  | 2 clases por semana | $22.000
